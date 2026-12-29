@@ -20,14 +20,19 @@ pipeline {
                 echo 'Website files validated'
             }
         }
-        stage('SonarQube Analysis') {
+       
+       stage('SonarQube Analysis') {
     steps {
-        script {
-            def scannerHome = tool 'SonarScanner'
-
-            withSonarQubeEnv('SonarQube-Server') {
-                sh "${scannerHome}/bin/sonar-scanner"
-            }
+        withCredentials([string(credentialsId: 'sonar-token', variable: 'SONAR_TOKEN')]) {
+            sh '''
+                set +x
+                docker run --rm \
+                  --network host \
+                  -e SONAR_HOST_URL=http://localhost:9000 \
+                  -e SONAR_TOKEN \
+                  -v "$WORKSPACE:/usr/src" \
+                  sonarsource/sonar-scanner-cli:latest
+            '''
         }
     }
 }
