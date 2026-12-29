@@ -20,6 +20,17 @@ pipeline {
                 echo 'Website files validated'
             }
         }
+        stage('SonarQube Analysis') {
+    steps {
+        script {
+            def scannerHome = tool 'SonarScanner'
+
+            withSonarQubeEnv('SonarQube-Server') {
+                sh "${scannerHome}/bin/sonar-scanner"
+            }
+        }
+    }
+}
 
         stage('Build Docker Image') {
             steps {
