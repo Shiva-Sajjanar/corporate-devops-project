@@ -27,6 +27,12 @@ pipeline {
             }
         }
 
+        stage('Trivy Security Scan') {
+            steps {
+                sh 'trivy image --severity HIGH,CRITICAL --exit-code 0 ${DOCKER_IMAGE}:v1'
+            }
+        }
+        
         stage('Push to Docker Hub') {
             steps {
                 withCredentials([
